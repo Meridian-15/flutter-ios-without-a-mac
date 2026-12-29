@@ -1,0 +1,19 @@
+# Self-tests the signing, cleanup, and Xcode selection scripts without an Apple account.
+name: Scripts
+
+on:
+  push:
+    paths: ['ci/**', '.github/workflows/scripts.yml']
+  pull_request:
+    paths: ['ci/**', '.github/workflows/scripts.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: macos-26-intel
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: ci/selftest.sh
