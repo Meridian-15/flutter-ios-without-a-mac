@@ -1,3 +1,1 @@
 #include "Generated.xcconfig"
-PROVISIONING_PROFILE_SPECIFIER = $(CI_PROFILE)
-

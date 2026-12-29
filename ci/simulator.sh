@@ -5,18 +5,21 @@ set -euo pipefail
 # shellcheck source=ci/common.sh
 . "$(dirname "$0")/common.sh"
 
+check_ios_project
+
 echo "=== Building for iOS simulator ==="
 flutter build ios --simulator --debug
 
-app="build/ios/iphonesimulator/Runner.app"
-if [ ! -d "$app" ]; then
-  stop "Simulator app bundle was not created" "Expected $app after \`flutter build ios --simulator --debug\`."
+app="$(find_app_bundle build/ios/iphonesimulator || true)"
+if [ -z "$app" ] || [ ! -d "$app" ]; then
+  stop "Simulator app bundle was not created" "Expected a .app bundle under build/ios/iphonesimulator after \`flutter build ios --simulator --debug\`."
 fi
 
-bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" 2>/dev/null || app_bundle_id)"
+bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" 2>/dev/null || app_bundle_id || true)"
 if [ -z "$bundle_id" ]; then
   stop "Could not read CFBundleIdentifier" "Checked $app/Info.plist and ios/Runner.xcodeproj/project.pbxproj."
 fi
+exec_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist" 2>/dev/null || echo Runner)"
 
 # Pick the first available iPhone under the newest installed iOS runtime.
 picked="$(xcrun simctl list devices available | awk '
@@ -45,7 +48,9 @@ fi
 
 echo "Using simulator: $device_name ($runtime, $phone)"
 
+probe="$TEMP/simulator-probe-$RUN.png"
 cleanup() {
+  rm -f "$probe"
   xcrun simctl shutdown "$phone" 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -69,7 +74,6 @@ echo "$launch_out"
 
 # Wait for Flutter to paint past the plain white LaunchScreen (up to ~36s on slower runners).
 mkdir -p build
-probe="$TEMP/simulator-probe-$RUN.png"
 rendered=0
 sleep 4
 for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -162,11 +166,10 @@ if [ "$rendered" = 1 ]; then
   sleep 2
 else
   echo "Warning: screenshot still looked uniform after waiting; checking app state."
-  xcrun simctl spawn "$phone" log show --last 2m --predicate 'process == "Runner"' --style compact 2>/dev/null | tail -n 30 || true
+  xcrun simctl spawn "$phone" log show --last 2m --predicate "process == \"$exec_name\"" --style compact 2>/dev/null | tail -n 30 || true
 fi
 
 xcrun simctl io "$phone" screenshot --type=png build/simulator.png
-rm -f "$probe"
 
 if [ ! -s build/simulator.png ]; then
   stop "Screenshot file is empty" "xcrun simctl io screenshot did not write build/simulator.png."

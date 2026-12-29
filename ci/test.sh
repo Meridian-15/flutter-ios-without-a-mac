@@ -13,4 +13,8 @@ echo "=== flutter analyze ==="
 flutter analyze --no-fatal-infos
 
 echo "=== flutter test ==="
-flutter test
+if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then
+  flutter test
+else
+  echo "No *_test.dart files found in test/; skipping flutter test."
+fi
