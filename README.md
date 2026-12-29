@@ -2,9 +2,11 @@
 
 Use GitHub Actions macOS runners to test your Flutter app, boot an iPhone simulator, capture a screenshot, and build a signed IPA for TestFlight from Windows or Linux. Standard macOS runners are free in public repositories, and once you add your Apple signing secrets, the same workflow archives with Xcode 27 and uploads to TestFlight.
 
-<!-- After the first green workflow run, save simulator.png from the ios-simulator-screenshot artifact to docs/simulator.png and embed it here:
-![The template Flutter app running in GitHub Actions' iPhone simulator](docs/simulator.png)
--->
+<img src="docs/simulator.png" width="230" alt="This template's Flutter app in the iPhone simulator, photographed by the workflow on GitHub's Mac">
+
+That's this repository's app on December 29, 2026, photographed by [its own first green run](https://github.com/Meridian-15/flutter-ios-without-a-mac/actions/runs/52634703091).
+
+Need to tap through your app, not just look at a picture of it? `npx -y roomier up` in your project folder, on Windows or Linux, builds it on a Mac you rent and opens it in the iPhone simulator in your browser. A day is US$15 and a month US$139. You can leave a month on any day, and [you only pay for the days you had it](https://roomier.dev/mac/order?for=month).
 
 Every push runs two free jobs without an Apple account: `simulator` (runs `flutter analyze --no-fatal-infos`, `flutter test`, builds for the iOS simulator, launches the app, and saves `simulator.png` as the `ios-simulator-screenshot` artifact) and `unsigned` (compiles a Release `Runner.app` with `flutter build ios --release --no-codesign` and saves `Runner-unsigned.app.zip`). Signing and TestFlight upload run only when you trigger the workflow manually or push a `v*` tag, and fail in a few seconds on Linux if any secret is missing.
 
@@ -140,7 +142,7 @@ Start with the free CI options if you just need builds and TestFlight uploads:
 - **Xcode Cloud:** 25 compute hours a month included with your US$99/year Apple Developer Program membership (100 hours/month for US$49.99), wired directly into App Store Connect ([Xcode Cloud](https://developer.apple.com/xcode-cloud/), [Flutter CD docs](https://docs.flutter.dev/deployment/cd)). Requires Xcode once for initial workflow setup.
 - **Bitrise:** Free Hobby plan for individuals with pay-as-you-go scaling, or Starter from US$89/month billed annually (US$99/month monthly) for small teams ([pricing](https://bitrise.io/pricing)).
 
-When CI screenshots and logs aren't enough, like when you need to tap through your app in an interactive iPhone simulator, track down a layout fault, change code, and look again right away, you can rent a whole Mac instead. With [Roomier](https://roomier.dev/mac/flutter-ios-without-a-mac), run `npx -y roomier up` in your Flutter project folder on Windows or Linux to copy the project over, build it with Xcode 27.3 and the iPhone simulator already installed, and view the Mac desktop in your browser (or connect over SSH). It's a dedicated Mac mini M6 in Calgary (12 cores, 16 GB RAM, 245 GB disk with 130 GB free, standard user by default or administrator access on request for the same price with 12 GB RAM) at US$15 a day, US$59 a week, or US$139 a month, cancel anytime and you only pay for the days you had it ([order a Mac](https://roomier.dev/mac/order?for=day)).
+When CI screenshots and logs aren't enough, like when you need to tap through your app, track down a layout fault, change code, and look again right away, you can rent a whole Mac instead. We're [Roomier](https://roomier.dev/mac/flutter-ios-without-a-mac), and we rent out Macs. Run `npx -y roomier up` in your Flutter project folder on Windows or Linux: it copies the project over, installs Flutter in the version you use, builds the app, starts it in the iPhone simulator and saves a picture on your computer. You also see it on the Mac's desktop in your browser. It's a whole Mac mini M6 in Calgary with 12 cores, 16 GB of memory and 130 GB of free disk, Xcode 27.3 and the iPhone simulator are already on it, and nobody else is. US$15 a day, US$59 a week or US$139 a month, and you only pay for the days you had it ([how it works](https://roomier.dev/docs/macs#run-your-app-on-it)).
 
 ## Optional: use your own Mac first (private repositories only)
 
@@ -148,10 +150,15 @@ If you have a spare Mac on a private repository, add it as a self-hosted runner 
 
 ## What was tried, and what wasn't
 
-Checked on December 29, 2026:
+Checked on December 29, 2026, in [run 52634703091](https://github.com/Meridian-15/flutter-ios-without-a-mac/actions/runs/52634703091) on GitHub's `macos-26` (Apple silicon, Xcode 26.6, Flutter 3.50.4):
 
-- **Verified locally on macOS:** `ci/selftest.sh` (all secret validation, certificate/profile checks, isolated 6-hour keychain signing, Xcode 27 selection, and cleanup tests), `bash -n` on every script, YAML parsing on both workflows, and `plutil -lint` on `Info.plist` and `AppFrameworkInfo.plist`.
-- **Not yet run on GitHub Actions:** the first live `simulator`, `unsigned`, and `selftest` workflow runs happen when this repository is pushed to GitHub. Signing and TestFlight upload (`ship`) require an Apple Developer account and have not been run against App Store Connect from this template.
+| Job | What it did | Took, once it had a Mac |
+| --- | --- | --- |
+| `simulator` | Analyzed, ran the tests, built the app, started it on an iPhone 17 Pro with iOS 26.5 and took the picture above | 9 min 48 s, with nothing in the cache |
+| `unsigned` | Built the Release app for a real iPhone, 14.2 MB, without signing it | 2 min 4 s, with Flutter in the cache |
+
+- **Tested without an Apple account:** `ci/selftest.sh` goes through the missing secrets, the certificate and profile checks, the keychain, the choice of Xcode and the cleanup.
+- **Not tried:** signing with a real certificate and the upload to TestFlight (`ship`). Both take a paid Apple Developer account, and we haven't run them from this template. `macos-26-intel` wasn't chosen in this run either.
 
 ---
 
