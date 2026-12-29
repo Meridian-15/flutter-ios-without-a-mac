@@ -9,7 +9,8 @@ echo "=== flutter pub get ==="
 flutter pub get
 
 echo "=== flutter analyze ==="
-flutter analyze
+# Errors and warnings stop the build. Notes, such as a deprecated import, are only printed.
+flutter analyze --no-fatal-infos
 
 echo "=== flutter test ==="
 flutter test

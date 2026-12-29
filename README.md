@@ -6,7 +6,7 @@ Use GitHub Actions macOS runners to test your Flutter app, boot an iPhone simula
 ![The template Flutter app running in GitHub Actions' iPhone simulator](docs/simulator.png)
 -->
 
-Every push runs two free jobs without an Apple account: `simulator` (runs `flutter analyze`, `flutter test`, builds for the iOS simulator, launches the app, and saves `simulator.png` as the `ios-simulator-screenshot` artifact) and `unsigned` (compiles a Release `Runner.app` with `flutter build ios --release --no-codesign` and saves `Runner-unsigned.app.zip`). Signing and TestFlight upload run only when you trigger the workflow manually or push a `v*` tag, and fail in a few seconds on Linux if any secret is missing.
+Every push runs two free jobs without an Apple account: `simulator` (runs `flutter analyze --no-fatal-infos`, `flutter test`, builds for the iOS simulator, launches the app, and saves `simulator.png` as the `ios-simulator-screenshot` artifact) and `unsigned` (compiles a Release `Runner.app` with `flutter build ios --release --no-codesign` and saves `Runner-unsigned.app.zip`). Signing and TestFlight upload run only when you trigger the workflow manually or push a `v*` tag, and fail in a few seconds on Linux if any secret is missing.
 
 ## What runs on GitHub's Macs (and what it costs)
 
