@@ -21,19 +21,20 @@ if [ -z "$bundle_id" ]; then
 fi
 exec_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist" 2>/dev/null || echo Runner)"
 
-# Pick the first available iPhone under the newest installed iOS runtime.
+# The newest iOS with a numbered iPhone. GitHub lists some runtimes twice, and the last one can hold only an iPhone Duo,
+# whose two screens stop `simctl io screenshot` until one is named.
 picked="$(xcrun simctl list devices available | awk '
   /^-- / {
     runtime = $0
     sub(/^-- /, "", runtime)
     sub(/ --$/, "", runtime)
     ios = (runtime ~ /^iOS /)
+    seen = 0
   }
-  ios && /^ +iPhone/ {
-    print runtime "|" $0
-    ios = 0
-  }
-' | tail -1)"
+  ios && /^ +iPhone [0-9]/ && !seen { numbered = runtime "|" $0; seen = 1 }
+  ios && /^ +iPhone/ { other = runtime "|" $0 }
+  END { if (numbered != "") print numbered; else if (other != "") print other }
+')"
 
 runtime="${picked%%|*}"
 device_line="${picked#*|}"
